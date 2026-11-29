@@ -52,12 +52,12 @@ make verify   # Run both C11 and RTL verification gates
 Source your QNX SDP 8.0 environment (`source ~/qnx800/qnxsdp-env.sh`), then build:
 
 ```bash
-make qnx ARCH=x86_64       # Builds all 15 QNX 8.0 binaries in build/qnx_x86_64/
+make qnx ARCH=x86_64       # Builds all 17 QNX 8.0 binaries in build/qnx_x86_64/
 # or:
-make qnx ARCH=aarch64le    # Cross-compiles all 15 QNX 8.0 binaries for Raspberry Pi 4 / QEMU aarch64
+make qnx ARCH=aarch64le    # Cross-compiles all 17 QNX 8.0 binaries for Raspberry Pi 4 / QEMU aarch64
 ```
 
-The `make qnx` target cross-compiles **15 zero-float QNX 8.0 binaries** across the standalone gate, the 4-stage cascade, the 1,024-channel `OMG8` sluice, `205 B` / `288 B` serial ingress, SPI co-signing, and on-target verification suites:
+The `make qnx` target cross-compiles **17 zero-float QNX 8.0 binaries** across the standalone gate, the 4-stage cascade, the 1,024-channel `OMG8` sluice, the `L0 NLK` + 3-Curve Weierstrass Lenstra-ECM (`/dev/nlk_ecm3_gate`) sluice, `205 B` / `288 B` serial ingress, SPI co-signing, and on-target verification suites:
 
 | QNX 8.0 Binary | Device / Role | Priority / Contract |
 | :--- | :--- | :--- |
@@ -68,6 +68,7 @@ The `make qnx` target cross-compiles **15 zero-float QNX 8.0 binaries** across t
 | `d1_guestroom_resmgr` | `/dev/d1_guestroom` Dual-Rate HashPrune sluice | `SCHED_FIFO 25f`, 400-cycle `FSYNC_WAIT`, Zeno guard |
 | `d2_gate_resmgr` | `/dev/d2_gate` terminal hardware & ToF gate | Causal UWB `1..133 ns`, 2-phase L01 reset, optional SPI |
 | `omg8_gate_resmgr` | `/dev/omg8_gate` 64 B `"OMG8"` v1.1 multi-channel sluice | `SCHED_FIFO 25f`, 1,024 channels, 1,024-slot `TRAP` ring |
+| `nlk_ecm3_gate_resmgr` | `/dev/nlk_ecm3_gate` `L0 NLK` + 3-Curve Lenstra-ECM sluice | `SCHED_FIFO 25f`, `0xA5` `NLK` + `[2520]P_0` ($a \in \{1,3,7\}$) |
 | `ser2_capsule_bridge` | `/dev/ser2` $\leftrightarrow$ `/dev/d0_trap` serial bridge | `SCHED_FIFO 18f`, `288 B` capsule ingress / `64 B` reply |
 | `spi_fpga_sim_resmgr` | `/dev/spi_fpga_sim` QNX SPI slave simulator | `DCMD_SPI_DATA_XCHNG` `128 B` CRC-32 + `64 B` MISO |
 | `cascade_mirror_daemon` | Cascade `TRAP` mirror pulse sink (`15f`) | Isolated `0.00 V DC` forensic pulse capture |
@@ -76,6 +77,7 @@ The `make qnx` target cross-compiles **15 zero-float QNX 8.0 binaries** across t
 | `test_capsule205b_bridge` | On-target `205 B` / `288 B` capsule ingress verifier | Pre/post SHA-256 tether, CRC-32, replay & Belnap checks |
 | `test_d2_hardening` | On-target `/dev/d2_gate` hardening verifier | UWB ToF causality, 2-phase L01 cooldown & SPI fault tests |
 | `test_omg8_sluice` | On-target `/dev/omg8_gate` `"OMG8"` v1.1 verifier | 1,024-channel SPRAM, `#1025` `TRAP` overflow & `Q8.24` `ln(1+s)` |
+| `test_nlk_ecm3_sluice` | On-target `/dev/nlk_ecm3_gate` 27-vector verifier | `L0 NLK` (`MASK_FROZEN`) + 3-Curve Weierstrass ECM + `SHA-256` |
 
 ### 3. Run Live Inside QNX 8.0 (QEMU) — One-Command Reproduction
 
@@ -115,7 +117,7 @@ nrw-rw-rw-  1 root root 0 2026-11-22 18:51 /dev/omega_gate
 
 ---
 
-## Multi-Stage Cascade (`/dev/d0_trap`, `/dev/d1_guestroom`, `/dev/ser2`) & `/dev/omg8_gate`
+## Multi-Stage Cascade (`/dev/d0_trap`, `/dev/d1_guestroom`, `/dev/ser2`), `/dev/omg8_gate` & `/dev/nlk_ecm3_gate`
 
 - **Four-process QNX cascade (`/dev/d0_trap -> /dev/d1_guestroom -> /dev/d2_gate`):**
   - `/dev/d0_trap` (`src/d0_trap_resmgr.c`, `SCHED_FIFO` `20f`) enforces the `14 ms` maturation airlock, `Q32.32` Poincaré $\mathbb{B}^3$ horizon, non-blocking `15f` `MsgSendPulse` shunting to `cascade_mirror_daemon`, and a `50 ms` peer heartbeat to `/dev/d2_gate`.
@@ -126,6 +128,10 @@ nrw-rw-rw-  1 root root 0 2026-11-22 18:51 /dev/omega_gate
   - **Isolated no-return `TRAP` bank:** Unmirrored (`mirror_ok == 0`) or outer-`HOLD` frames are shunted into an isolated `1,024`-slot forensic `trap_ring` (`0x5A`) with zero software return valve to `HOLD`/`OPEN`; slot `#1025` overflow or any out-of-bounds `channel_id >= 1024` trips sticky `global_kill_latched` (`0x00`).
   - **Exact `Q8.24` integer logarithm & silicon watchdog:** Computes a certified lower bound $L(s) \le \ln(1+s)$ in `Q8.24` via octave reduction, bit-exact 58-bit integer square root (`omega_omg8_isqrt_u58`), and 4th-order Taylor bound, enforcing `rtl_cycles <= 80` and strictly ascending per-channel `seq_cycle` and `witness_nonce`.
   - **QNX 8.0 real-time safety cage & append-only L01 reset:** Runs at `SCHED_FIFO` priority `25f` on `_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_DISCONNECT` (without `_NTO_CHF_UNBLOCK`), `0 ns` timer coalescing tolerance, port `0xE9` boot clamp (`0.00 V DC`) and 1-cycle `5.00 V` strobe, permanent `procmgr_ability()` drop verified by mandatory `_NTO_IO_LEVEL_2` `EPERM` negative self-test, and hot-path `MsgReply` before optional UART logging. Both per-channel and global (`0xFFFFu`) `OMEGA_DCMD_OMG8_L01_RESET` operations are strictly append-only — sealing `trap_epoch_sha256`, advancing `global_wal_head` (`OMG8_GLOBAL_L01_RESET_V1`), and appending explicit reset records across all `1,024` channel WAL chains while preserving monotonic nonces and forensic `trap_ring` bytes.
+- **`/dev/nlk_ecm3_gate` — `L0 NLK` + Genuine 3-Curve Weierstrass Lenstra-ECM Sluice (`include/omega_nlk_ecm3_sluice.h`, `src/nlk_ecm3_gate_resmgr.c`, `tests/test_nlk_ecm3_sluice.c`):**
+  - **Cross-constellation parity:** Mirrors the [`sololys/FASE_SPEIL_v0_1`](https://github.com/sololys/FASE_SPEIL_v0_1) `Phase Mirror v0.3` sluice across `27/27` lockstep vectors (`0` floating-point tokens, `0` dynamic allocation).
+  - **`L0 NLK` sparse `0xA5`-anchored involution:** Enforces 3-round `PRESENT` S-box `16+16` Feistel self-inverse verification ($T_q(T_q(s)) = s$), latching `KILL (0x00)` on missing `0xA5` guard byte or thawed mask (`q_key_pass1 != q_key_pass2`) and shunting `y_cand` pre-image tampering into `TRAP (0x5A)`.
+  - **Zero-division 3-Curve Weierstrass ECM in `HOLD`:** Evaluates $[2520]P_0$ ($k = \operatorname{lcm}(1..10)$) across three distinct Weierstrass curves $y^2 \equiv x^3 + a_i x + b_i \pmod{N}$ ($a_i \in \{1, 3, 7\}$) via 44-bit shift-add modular multiplication and Stein–Kaliski binary extended GCD (`0` `/`, `0` `%`), catching hidden prime factors on Curve 1 (`257`), Curve 2 (`2521`), and Curve 3 (`2521`) inside `0.00 V DC` `HOLD` even when secant $\gcd(p - q, N) = 1$.
 
 ---
 

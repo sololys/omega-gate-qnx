@@ -1,17 +1,36 @@
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
+ALL RIGHTS RESERVED
 
-   Copyright 2026 Marius Egerhei Torjusen (ORCID: 0009-0006-0431-6637)
+Copyright (c) 2026 Marius Egerhei Torjusen (ORCID: 0009-0006-0431-6637) / Sololys (0xABCDEF00).
+All Rights Reserved.
 
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
+Except for the narrow non-commercial local verification permission stated
+below, no permission or license (express, implied, statutory, or open-source)
+is granted to any person or entity to copy, modify, merge, publish,
+distribute, sublicense, reverse-engineer for commercial cloning, train
+machine-learning models on, or commercially exploit any C11/C++/Rust source,
+SystemVerilog RTL, QNX resource manager, testbench, specification, or
+architectural plate contained in this repository without the prior written
+consent of the copyright holder.
 
-       http://www.apache.org/licenses/LICENSE-2.0
+LIMITED PUBLIC VERIFICATION PERMISSION (NON-COMMERCIAL AUDIT ONLY)
+------------------------------------------------------------------
+Solely for independent technical peer review, academic citation, and
+verification of the published prior-art claims, any individual reader may
+clone `https://github.com/sololys/omega-gate-qnx` locally and execute its
+built-in test and verification targets (`make verify` / `make verify-all`)
+at 0.00 V DC (`PHYSICAL_AUTHORITY = NONE`).
 
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
+This narrow audit permission grants ZERO right to copy, redistribute,
+sublicense, sell, embed in commercial or production systems, synthesize
+into commercial silicon/hardware, create derivative works (including
+automated, clean-room, or LLM-assisted re-synthesis / translation), or
+train machine-learning models on any source code, RTL netlist, specification,
+or plate in this repository without a separate written commercial license
+from Marius Egerhei Torjusen.
+
+NO PATENT OR HARDWARE LICENSE
+-----------------------------
+This repository is published as timestamped technical prior art. Nothing in
+this repository grants, by implication, exhaustion, or estoppel, any patent
+license, hardware implementation right, safety certification, or commercial
+trademark right (`Sololys`, `ReismannPoint`, `0xABCDEF00`).

@@ -5,7 +5,7 @@ Fail-closed, zero-float consequence gate (`/dev/omega_gate`) for **QNX Neutrino 
 - **Live QNX 8.0 Demo Video (YouTube):** `https://youtu.be/54IuRjoNWmY`
 - **Preprint & RTL Reference (CC-BY-4.0):** `https://doi.org/10.5281/zenodo.24442556`
 - **Author:** Marius Egerhei Torjusen (`ORCID: 0009-0006-0431-6637`)
-- **License:** Apache-2.0
+- **License:** ALL RIGHTS RESERVED (Non-commercial verification & prior art — see [`LICENSE`](LICENSE) & [`NOTICE`](NOTICE))
 - **Epistemic Boundary:** `L1/L2 Deterministic Software & RTL` · `INSPIRED_BY != IMPLEMENTS != PROVES`
 
 ---

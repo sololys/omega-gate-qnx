@@ -1,0 +1,25 @@
+NOTICE — PROPRIETARY PRIOR-ART & PATENT NON-GRANT BOUNDARY
+==========================================================
+
+Repository : https://github.com/sololys/omega-gate-qnx
+Copyright  : Copyright (c) 2026 Marius Egerhei Torjusen (ORCID: 0009-0006-0431-6637) / Sololys (0xABCDEF00).
+License    : ALL RIGHTS RESERVED (Non-Commercial Local Verification Only; see `LICENSE`)
+Evidence   : L1/L2 QNX Neutrino 8.0 C11 & SystemVerilog RTL (0.00 V DC // INSPIRED_BY != IMPLEMENTS != PROVES)
+
+1. Defensive Prior-Art Disclosure & Anti-Reverse-Engineering Boundary
+---------------------------------------------------------------------
+All source files, synthesizable RTL modules, real-time gate kernels, and
+specifications in this repository are published to establish verifiable,
+cryptographically timestamped technical prior art. Commercial copying,
+redistribution, hardware production deployment, and automated or AI-assisted
+re-implementation / translation into derivative products are strictly
+prohibited without prior written authorization from the copyright holder.
+
+2. Zero Patent, Industrial, or Safety Certification Grant
+---------------------------------------------------------
+Nothing in this repository grants, by implication, exhaustion, or estoppel,
+any license under any patent, patent application, utility model, or trade
+secret held by Marius Egerhei Torjusen. Delivered artifacts operate strictly
+as bounded verification artifacts (`PHYSICAL_AUTHORITY = NONE`); software
+SHA-256 chains are append-only cryptographic ledgers, never physical WORM
+hardware media.
